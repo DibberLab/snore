@@ -1,0 +1,5 @@
+{
+  "name": "snore",
+  "private": true,
+  "scripts": { "test": "node test/detector.test.js" }
+}
