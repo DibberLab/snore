@@ -29,15 +29,4 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # The connection to the droplet sometimes times out before it reaches sshd (the server shows no drops),
-          # so retry the connection itself. ssh exits 255 only for its own errors; a failed deploy exits with the
-          # deployer's code and is never retried.
-          for try in 1 2 3 4; do
-            rc=0
-            ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
-                -o ServerAliveInterval=15 -o ServerAliveCountMax=8 "root@$DEPLOY_HOST" deploy || rc=$?
-            [ "$rc" -ne 255 ] && exit "$rc"
-            echo "::warning::could not reach the droplet (try $try of 4)"
-            [ "$try" -lt 4 ] && sleep $((try * 20))
-          done
-          exit 255
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "root@$DEPLOY_HOST" deploy
